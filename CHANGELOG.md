@@ -8,6 +8,14 @@ This file records user-visible changes in each public version. Release dates fol
 >
 > Before `0.3.0`, Windows, AstroBox, and band RPK versions were not always synchronized. Early entries identify the affected component.
 
+## [0.4.4] - 2026-07-26
+
+### 重置区真机排版修复 / Physical-device reset layout fix
+
+- 根据第二轮实机照片，将「可用重置」、次数行和到期日期改为重置区内的明确绝对位置，消除标题与大数字重叠。 / Based on the second physical-device photo, position the reset label, count row, and expiry explicitly to eliminate label/count overlap.
+- 保留已经真机闭环的 0.4.2 互联逻辑；本次仍为纯界面更新。 / Preserve the physically verified 0.4.2 interconnect path; this remains a UI-only update.
+- 增加重置区三个文本层之间的间距与边界测试。 / Add spacing and boundary tests between all three reset layers.
+
 ## [0.4.3] - 2026-07-26
 
 ### 小米手环 9 Pro 真机 UI 优化 / Physical-device UI refinement

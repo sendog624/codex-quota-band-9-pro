@@ -19,7 +19,7 @@
       <div class="divider"></div>
 
       <div class="reset-section">
-        <text class="section-label">可用重置</text>
+        <text class="section-label reset-label">可用重置</text>
         <div class="reset-row">
           <text class="reset-number">{{resetCountText}}</text>
           <text class="reset-unit">次</text>
@@ -477,13 +477,18 @@ export default {
   top: 334px;
   width: 288px;
   height: 124px;
-  flex-direction: column;
-  align-items: center;
+}
+.reset-label {
+  position: absolute;
+  left: 0;
+  top: 0;
 }
 .reset-row {
+  position: absolute;
+  left: 0;
+  top: 31px;
   width: 288px;
   height: 64px;
-  margin-top: 2px;
   flex-direction: row;
   justify-content: center;
   align-items: flex-end;
@@ -501,9 +506,11 @@ export default {
   font-weight: bold;
 }
 .reset-next {
+  position: absolute;
+  left: 0;
+  top: 98px;
   width: 288px;
   height: 26px;
-  margin-top: 2px;
   color: #c1c8cc;
   font-size: 19px;
   font-weight: normal;

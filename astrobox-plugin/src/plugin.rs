@@ -398,7 +398,7 @@ fn render(element_id: &str) {
     } else {
         "未配对"
     };
-    let title = ui::Element::new(ui::ElementType::P, Some("Codex 额度桥接 v0.4.3"))
+    let title = ui::Element::new(ui::ElementType::P, Some("Codex 额度桥接 v0.4.4"))
         .size(26)
         .text_color("#FFFFFF");
     let status = ui::Element::new(ui::ElementType::P, Some(&state.status))
