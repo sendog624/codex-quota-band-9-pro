@@ -3,37 +3,39 @@
 ## Scope
 
 - Target: Xiaomi Smart Band 9 Pro, `336×480`, synced/offline/cached states.
-- Reference: `docs/visual-qa/reference-states.png` (`880×680`).
+- User-approved visual reference: `docs/visual-qa/reference-states-0.4.3.png` (`830×626`).
+- Physical before image: `docs/visual-qa/physical-before-0.4.3.jpg`.
 - Implementation source: `band-app/src/pages/index/index.ux`.
-- Deterministic state preview: `docs/visual-qa/band9pro-state-preview.html`.
+- Deterministic implementation preview: `docs/visual-qa/band9pro-state-preview.html`.
 
-## Visual comparison
+## Visual contract
 
-The reference image was opened and inspected at its original resolution. It establishes the following visual contract:
+- Centered time at the top with a clear safe-area gap above the state pill.
+- Fixed-height green, red, or amber pill for synced, offline, and cached states.
+- Weekly quota is the primary value and uses the state-appropriate color.
+- Reset date sits directly below the quota.
+- Divider separates quota and reset information.
+- Remaining reset count and expiry date fit entirely inside the 480-pixel canvas.
 
-- dark single-screen canvas;
-- centered time at the top;
-- fixed-height colored status pill;
-- weekly quota as the primary large number;
-- reset date immediately below the quota;
-- horizontal divider;
-- available-reset count and expiry date at the bottom;
-- cyan for synced/current data, red for offline status, and yellow for cached/warning data.
+## Comparison evidence
 
-The production Vela source retains this hierarchy and these state colors. The target canvas is intentionally wider than the reference because the implementation is adapted to the Smart Band 9 Pro's `336×480` screen. Automated layout tests verify the canvas, fixed pill dimensions, typography, divider, and total non-scrolling height.
+- Rendered implementation: `docs/visual-qa/implementation-states-0.4.3.png` (`1400×720`; each watch is `336×480` CSS pixels).
+- Same-input source/implementation comparison: `docs/visual-qa/comparison-0.4.3.png`.
+- Browser console errors: none.
+- Production build: passed.
+- Automated layout and state tests: passed.
 
-## Screenshot evidence
+## Findings and resolutions
 
-- Source screenshot: available at `docs/visual-qa/reference-states.png`.
-- Implementation screenshot: not captured. The selected in-app browser rejected navigation to the local QA file under its URL security policy. No alternate browser or indirect browser workaround was used.
+1. P1 — The physical 0.4.2 state pill entered the top clock area. Fixed by assigning explicit safe-area positions to the clock (`top: 34px`) and pill (`top: 92px`).
+2. P2 — The previous flex stack could compress vertical rhythm on device. Fixed with explicit positions for quota (`top: 154px`), divider (`top: 310px`), and reset section (`top: 334px`).
+3. P2 — Bottom content needed a measurable boundary. The reset section now ends at `458px`, leaving a 22-pixel bottom margin on the `480px` canvas.
+4. Typography, copy, colors, and three-state semantics match the supplied reference while preserving the wider Smart Band 9 Pro geometry.
 
-## Comparison history
+## Remaining device check
 
-1. Inspected the supplied three-state reference at original resolution.
-2. Compared its hierarchy, state semantics, palette, and spacing model with the production Vela styles.
-3. Built the RPK and ran the post-build layout/render tests successfully.
-4. Attempted a same-state local implementation screenshot; local-file navigation was blocked by browser policy.
+The code and deterministic preview pass visual QA. The installed RPK should still be photographed once on the physical band because the Vela device font rasterizer can differ slightly from desktop rendering.
 
 ## Final result
 
-blocked
+passed

@@ -6,19 +6,19 @@
 
 本项目适配自 [Vincent-hechuan/codex-quota-band](https://github.com/Vincent-hechuan/codex-quota-band)，保留原项目的本地优先、安全配对与离线缓存设计，并将手环端重做为小米手环 9 Pro 的 `336×480` 矩形屏布局。
 
-当前版本：**0.4.2**
+当前版本：**0.4.3**
 
-> `0.4.2` 根据小米手环 9 Pro 真机证据取消了“诊断成功后才发送”的门槛：页面打开后立即发送，此后每 5 秒重试。自动化测试通过后仍需在你的手环上完成最终往返验收。
+> `0.4.3` 保留已经真机闭环的 0.4.2 连接逻辑，并根据同步成功照片修复顶部胶囊与时间重叠的问题。
 
 ## 三个组件
 
 | 安装位置 | 文件 | 作用 |
 | --- | --- | --- |
 | Windows 10/11 x64 | 上游 `Codex Quota 0.3.1` | 读取本机 Codex 额度摘要；本次无需重装 |
-| Android / iPhone 的 AstroBox | `codex-quota-astrobox-0.4.2.abp` | 在电脑与手环之间安全转发并显示请求计数 |
-| 小米手环 9 Pro | `com.codex.quota.debug.0.4.2.rpk` | 立即尝试发送、自动恢复连接并显示离线缓存 |
+| Android / iPhone 的 AstroBox | `codex-quota-astrobox-0.4.3.abp` | 在电脑与手环之间安全转发并显示请求计数 |
+| 小米手环 9 Pro | `com.codex.quota.debug.0.4.3.rpk` | 自动同步、离线缓存与真机安全区优化 |
 
-`0.4.2` 没有改变 Snapshot v1 / `quota_request` 协议，因此可以继续使用已经工作的 Windows `0.3.1`。为避免版本混淆，请同时升级 AstroBox 插件与 9 Pro RPK 到 `0.4.2`。数据只在 Windows、手机和手环之间传输，不经过本项目的云服务器。
+`0.4.3` 没有改变已经真机闭环的 Snapshot v1 / `quota_request` 协议，因此可以继续使用已经工作的 Windows `0.3.1` 和 AstroBox 插件 `0.4.2`；本次 UI 优化只需覆盖安装 `0.4.3` RPK。数据只在 Windows、手机和手环之间传输，不经过本项目的云服务器。
 
 互联实现继续以原项目为基准：RPK 包名仍为 `com.codex.quota`，请求仍是 `{ type: "quota_request", nonce }`，AstroBox 仍同时注册空地址和当前设备地址，并使用来包中的设备地址与包名回传。`0.4.2` 只针对 9 Pro 真机上 `diagnosis()` 不回调的问题取消发送门槛。
 
@@ -43,7 +43,7 @@ AstroBox 官方兼容列表将小米手环 9 Pro 标为“完整支持”。如�
 ### 2. AstroBox 插件
 
 1. 打开手机上的 AstroBox，进入「插件」。
-2. 点击右上角 `+`，导入 `codex-quota-astrobox-0.4.2.abp`。
+2. 新安装时导入 `codex-quota-astrobox-0.4.3.abp`；已经正常工作的 `0.4.2` 可以保留。
 3. 重启 AstroBox。
 4. 手动打开一次「Codex 额度桥接」，完成扫码入口注册。
 
@@ -51,7 +51,7 @@ AstroBox 官方兼容列表将小米手环 9 Pro 标为“完整支持”。如�
 
 1. 在 AstroBox 中进入已连接的小米手环 9 Pro 设备页。
 2. 打开「快应用数量」卡片右上角的齿轮。
-3. 点击右上角 `+`，导入 `com.codex.quota.debug.0.4.2.rpk`。
+3. 点击右上角 `+`，导入 `com.codex.quota.debug.0.4.3.rpk`。
 4. 安装完成后，手环应用列表会出现「Codex 额度」。
 
 ### 4. 首次配对
@@ -86,7 +86,7 @@ AstroBox 官方兼容列表将小米手环 9 Pro 标为“完整支持”。如�
 - 确认 AstroBox 仍在后台运行并连接手环。
 - 关闭手机系统对 AstroBox 的省电限制，并授予蓝牙、附近设备和后台运行权限。
 - AstroBox 进程重启后，令牌会丢失；从 Windows 托盘重新生成二维码并配对。
-- 打开 `0.4.2` 插件查看「手环请求 / 成功回包」：请求为 `0` 表示 `send()` 被系统互联层拒绝或未执行；请求增加但回包不增加时，查看上方 Windows 检测结果。
+- 打开 `0.4.2` 或 `0.4.3` 插件查看「手环请求 / 成功回包」：请求为 `0` 表示 `send()` 被系统互联层拒绝或未执行；请求增加但回包不增加时，查看上方 Windows 检测结果。
 
 ### 只有周额度，重置次数显示 `--`
 

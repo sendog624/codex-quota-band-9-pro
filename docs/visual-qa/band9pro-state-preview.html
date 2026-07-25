@@ -38,18 +38,19 @@
       width: 336px;
       height: 480px;
       overflow: hidden;
+      position: relative;
       background: #0d1012;
       color: #f7f8f9;
     }
     .content {
       width: 336px;
       height: 480px;
-      padding-top: 28px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      position: relative;
     }
     .clock {
+      position: absolute;
+      left: 24px;
+      top: 34px;
       width: 288px;
       height: 44px;
       text-align: center;
@@ -58,9 +59,11 @@
       font-weight: 700;
     }
     .pill {
+      position: absolute;
+      left: 70px;
+      top: 92px;
       width: 196px;
       height: 40px;
-      margin-top: 12px;
       border: 1px solid;
       border-radius: 20px;
       display: flex;
@@ -76,9 +79,11 @@
     .pill.danger { background: #3a191b; border-color: #c75e50; }
     .pill.warning { background: #382c13; border-color: #a7832a; }
     .quota {
+      position: absolute;
+      left: 24px;
+      top: 154px;
       width: 288px;
       height: 132px;
-      margin-top: 22px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -112,15 +117,19 @@
       line-height: 26px;
     }
     .divider {
+      position: absolute;
+      left: 38px;
+      top: 310px;
       width: 260px;
       height: 2px;
-      margin-top: 22px;
       background: #38464b;
     }
     .reset {
+      position: absolute;
+      left: 24px;
+      top: 334px;
       width: 288px;
       height: 124px;
-      margin-top: 20px;
       display: flex;
       flex-direction: column;
       align-items: center;

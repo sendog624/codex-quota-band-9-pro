@@ -8,6 +8,17 @@ This file records user-visible changes in each public version. Release dates fol
 >
 > Before `0.3.0`, Windows, AstroBox, and band RPK versions were not always synchronized. Early entries identify the affected component.
 
+## [0.4.3] - 2026-07-26
+
+### 小米手环 9 Pro 真机 UI 优化 / Physical-device UI refinement
+
+- 根据已成功同步的真机照片，将时钟、状态胶囊、额度区、分割线和重置区改为明确的绝对定位，避免状态胶囊侵入顶部安全区并遮挡时钟。
+  Based on the successfully synchronized physical-device photo, position the clock, status pill, quota section, divider, and reset section explicitly so the status pill cannot enter the top safe area or overlap the clock.
+- 保留用户确认的三状态结构和青绿/红/黄语义配色，重新平衡 `336×480` 纵向节奏。
+  Preserve the confirmed three-state hierarchy and cyan/red/yellow semantic palette while rebalancing the `336×480` vertical rhythm.
+- 增加顶部安全区坐标、水平居中和底部边界测试。
+  Add tests for top-safe-area coordinates, horizontal centering, and the bottom boundary.
+
 ## [0.4.2] - 2026-07-25
 
 ### 真机互联兜底 / Physical-device interconnect fallback

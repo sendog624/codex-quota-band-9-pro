@@ -364,16 +364,18 @@ export default {
 .page {
   width: 336px;
   height: 480px;
+  position: relative;
   background-color: #0d1012;
 }
 .content {
   width: 336px;
   height: 480px;
-  padding-top: 28px;
-  flex-direction: column;
-  align-items: center;
+  position: relative;
 }
 .clock-section {
+  position: absolute;
+  left: 24px;
+  top: 34px;
   width: 288px;
   height: 44px;
   align-items: center;
@@ -387,9 +389,11 @@ export default {
   text-align: center;
 }
 .sync-pill {
+  position: absolute;
+  left: 70px;
+  top: 92px;
   width: 196px;
   height: 40px;
-  margin-top: 12px;
   border-width: 1px;
   border-style: solid;
   border-radius: 20px;
@@ -421,9 +425,11 @@ export default {
   font-weight: bold;
 }
 .quota-section {
+  position: absolute;
+  left: 24px;
+  top: 154px;
   width: 288px;
   height: 132px;
-  margin-top: 22px;
   flex-direction: column;
   align-items: center;
 }
@@ -458,15 +464,19 @@ export default {
   text-align: center;
 }
 .divider {
+  position: absolute;
+  left: 38px;
+  top: 310px;
   width: 260px;
   height: 2px;
-  margin-top: 22px;
   background-color: #38464b;
 }
 .reset-section {
+  position: absolute;
+  left: 24px;
+  top: 334px;
   width: 288px;
   height: 124px;
-  margin-top: 20px;
   flex-direction: column;
   align-items: center;
 }
