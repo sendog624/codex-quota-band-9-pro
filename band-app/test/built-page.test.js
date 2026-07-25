@@ -215,14 +215,50 @@ test("Band page retries diagnosis after a timeout and recovers without reopening
       component.onShow.call(viewModel);
 
       assert.equal(viewModel.connected, false);
-      assert.equal(viewModel.statusText, "离线");
-      assert.equal(sentMessages.length, 0);
+      assert.equal(sentMessages.length, 1);
 
+      component.finishRequest.call(viewModel);
       component.diagnoseConnection.call(viewModel);
 
       assert.equal(diagnosisAttempt, 2);
       assert.equal(viewModel.connected, true);
-      assert.equal(sentMessages.length, 1);
+      assert.equal(sentMessages.length, 2);
+
+      component.onHide.call(viewModel);
+    },
+    {
+      interconnect: { instance: () => connection },
+      storage: { get() {}, set() {} },
+    },
+  );
+});
+
+test("Band page sends immediately even when diagnosis never calls back", async () => {
+  let diagnosisCount = 0;
+  let sendCount = 0;
+  const connection = {
+    diagnosis() {
+      diagnosisCount += 1;
+    },
+    send(options) {
+      sendCount += 1;
+      options.success();
+    },
+  };
+
+  await withBuiltPage(
+    (pageExports) => {
+      pageExports.entry(pageExports);
+      const component = pageExports.default;
+      const viewModel = createViewModel(component);
+
+      component.onInit.call(viewModel);
+      component.onShow.call(viewModel);
+
+      assert.equal(diagnosisCount, 1);
+      assert.equal(sendCount, 1);
+      assert.equal(viewModel.refreshing, true);
+      assert.equal(viewModel.statusText, "同步中");
 
       component.onHide.call(viewModel);
     },

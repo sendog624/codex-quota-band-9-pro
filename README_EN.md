@@ -6,19 +6,21 @@ View your **Codex weekly quota, next reset date, and available reset credits** o
 
 This adaptation is based on [Vincent-hechuan/codex-quota-band](https://github.com/Vincent-hechuan/codex-quota-band). It preserves the original local-first bridge, secure pairing, and offline cache while redesigning the band UI for the Band 9 Pro's `336×480` rectangular screen.
 
-Current version: **0.4.1**
+Current version: **0.4.2**
 
-> Version `0.4.1` fixes the Band app's one-time link check and adds plugin request/response counters. A final round-trip still requires validation on the physical Band 9 Pro.
+> Version `0.4.2` removes the diagnosis-success gate based on physical Band 9 Pro evidence: the app sends immediately when shown and retries every five seconds. A final round-trip still requires validation on the physical device.
 
 ## Components
 
 | Install on | File | Purpose |
 | --- | --- | --- |
 | Windows 10/11 x64 | Upstream Codex Quota `0.3.1` | Reads the local Codex quota summary; no reinstall is needed |
-| AstroBox on Android/iPhone | `codex-quota-astrobox-0.4.1.abp` | Relays data and exposes request/response counters |
-| Xiaomi Smart Band 9 Pro | `com.codex.quota.debug.0.4.1.rpk` | Shows quota, automatic link recovery, and cached data |
+| AstroBox on Android/iPhone | `codex-quota-astrobox-0.4.2.abp` | Relays data and exposes request/response counters |
+| Xiaomi Smart Band 9 Pro | `com.codex.quota.debug.0.4.2.rpk` | Sends immediately, retries automatically, and shows cached data |
 
-Version `0.4.1` does not change the Snapshot v1 / `quota_request` wire protocol, so the working upstream Windows `0.3.1` app remains compatible. Upgrade both the AstroBox plugin and Band 9 Pro RPK to `0.4.1` for this connection fix and its diagnostics. Data travels only between the Windows computer, phone, and band; this project has no cloud relay.
+Version `0.4.2` does not change the Snapshot v1 / `quota_request` wire protocol, so the working upstream Windows `0.3.1` app remains compatible. Upgrade both the AstroBox plugin and Band 9 Pro RPK to `0.4.2` to avoid version ambiguity. Data travels only between the Windows computer, phone, and band; this project has no cloud relay.
+
+The interconnect implementation remains grounded in the upstream project: the RPK package is still `com.codex.quota`, requests remain `{ type: "quota_request", nonce }`, AstroBox registers both the empty and current-device addresses, and replies use the incoming device address and package name. Version `0.4.2` only removes the send gate for Band 9 Pro firmware where `diagnosis()` never calls back.
 
 ## Requirements
 
@@ -33,8 +35,8 @@ AstroBox's compatibility list marks Xiaomi Smart Band 9 Pro as fully supported. 
 ## Installation
 
 1. Keep the working upstream Windows `0.3.1` app, or install it from its trusted release source, and allow private-network firewall access.
-2. Import `codex-quota-astrobox-0.4.1.abp` in AstroBox, restart AstroBox, and open 「Codex 额度桥接」 once.
-3. From the connected Band 9 Pro device page, open the quick-app manager and import `com.codex.quota.debug.0.4.1.rpk`.
+2. Import `codex-quota-astrobox-0.4.2.abp` in AstroBox, restart AstroBox, and open 「Codex 额度桥接」 once.
+3. From the connected Band 9 Pro device page, open the quick-app manager and import `com.codex.quota.debug.0.4.2.rpk`.
 4. Right-click the Windows tray icon, choose 「显示配对信息…」, scan the QR code with the phone, and open it in AstroBox.
 5. Open 「Codex 额度」 on the band.
 

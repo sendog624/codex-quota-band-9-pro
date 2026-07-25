@@ -116,6 +116,7 @@ export default {
     requestNonce: '',
     refreshTimer: null,
     timeoutTimer: null,
+    diagnosisTimer: null,
     clockTimer: null
   },
 
@@ -145,6 +146,7 @@ export default {
   onShow() {
     this.visible = true
     this.startClockTimer()
+    this.requestSnapshot()
     this.diagnoseConnection()
     this.startRefreshTimer()
   },
@@ -154,6 +156,7 @@ export default {
     this.stopRefreshTimer()
     this.stopClockTimer()
     this.finishRequest()
+    this.finishDiagnosis()
     this.diagnosing = false
   },
 
@@ -161,6 +164,7 @@ export default {
     this.stopRefreshTimer()
     this.stopClockTimer()
     this.finishRequest()
+    this.finishDiagnosis()
     this.diagnosing = false
     connection.onopen = null
     connection.onclose = null
@@ -209,8 +213,8 @@ export default {
     this.stopRefreshTimer()
     this.refreshTimer = setInterval(() => {
       if (!this.visible) return
-      if (this.connected) this.requestSnapshot()
-      else this.diagnoseConnection()
+      this.requestSnapshot()
+      if (!this.connected) this.diagnoseConnection()
     }, REFRESH_INTERVAL)
   },
 
@@ -222,24 +226,32 @@ export default {
   diagnoseConnection() {
     if (!this.visible || this.diagnosing) return
     this.diagnosing = true
-    if (!this.hasSnapshot) {
+    if (!this.hasSnapshot && !this.refreshing) {
       this.statusText = '连接中'
       this.statusTone = 'warning'
       this.statusTimeText = ''
     }
+    this.finishDiagnosis()
+    this.diagnosisTimer = setTimeout(() => {
+      this.diagnosisTimer = null
+      this.diagnosing = false
+    }, DIAGNOSIS_TIMEOUT + 500)
 
     const connected = () => {
+      this.finishDiagnosis()
       this.diagnosing = false
       if (!this.visible) return
       this.connected = true
-      this.requestSnapshot()
+      if (!this.refreshing) this.requestSnapshot()
     }
     const disconnected = (value, fallback) => {
+      this.finishDiagnosis()
       this.diagnosing = false
       if (!this.visible) return
       this.connected = false
-      this.finishRequest()
-      this.showCachedStatus(connectionFailureText(value, fallback))
+      if (!this.refreshing) {
+        this.showCachedStatus(connectionFailureText(value, fallback))
+      }
     }
 
     if (typeof connection.diagnosis === 'function') {
@@ -267,8 +279,13 @@ export default {
     })
   },
 
+  finishDiagnosis() {
+    if (this.diagnosisTimer) clearTimeout(this.diagnosisTimer)
+    this.diagnosisTimer = null
+  },
+
   requestSnapshot() {
-    if (this.refreshing || !this.connected) return
+    if (this.refreshing || !this.visible) return
     this.refreshing = true
     this.requestNonce = `band-${Date.now()}`
     const nonce = this.requestNonce
@@ -280,6 +297,7 @@ export default {
     connection.send({
       data: { type: 'quota_request', nonce },
       success: () => {
+        this.connected = true
         this.timeoutTimer = setTimeout(() => {
           if (this.refreshing && this.requestNonce === nonce) {
             this.connected = false

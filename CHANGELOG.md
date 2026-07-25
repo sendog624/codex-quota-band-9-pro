@@ -8,6 +8,17 @@ This file records user-visible changes in each public version. Release dates fol
 >
 > Before `0.3.0`, Windows, AstroBox, and band RPK versions were not always synchronized. Early entries identify the affected component.
 
+## [0.4.2] - 2026-07-25
+
+### 真机互联兜底 / Physical-device interconnect fallback
+
+- 根据小米手环 9 Pro 真机证据，修复 `diagnosis()` 不回调时请求被永久阻塞的问题。
+  Fix requests being blocked forever when `diagnosis()` does not return on a physical Smart Band 9 Pro.
+- 手环页面显示后立即调用 `send()`，此后每 5 秒重试；连接诊断仅辅助更新状态，不再作为发送前置条件。
+  Call `send()` immediately when the Band page becomes visible and retry every five seconds; connection diagnosis is now advisory rather than a send prerequisite.
+- 增加诊断看门狗，避免固件未执行成功/失败回调时一直显示「连接中」。
+  Add a diagnosis watchdog so firmware that invokes neither callback cannot leave the UI permanently on 「连接中」.
+
 ## [0.4.1] - 2026-07-25
 
 ### 连接恢复与诊断 / Connection recovery and diagnostics
