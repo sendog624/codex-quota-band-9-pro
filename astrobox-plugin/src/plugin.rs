@@ -27,6 +27,8 @@ struct PluginState {
     base_url: Option<String>,
     token: Option<String>,
     status: String,
+    requests_received: usize,
+    snapshots_sent: usize,
 }
 
 struct CodexQuotaPlugin;
@@ -65,6 +67,20 @@ fn credentials() -> Option<(String, String)> {
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
     Some((state.base_url.clone()?, state.token.clone()?))
+}
+
+fn record_request() {
+    state()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .requests_received += 1;
+}
+
+fn record_snapshot_sent() {
+    state()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .snapshots_sent += 1;
 }
 
 fn configure(base_url: String, token: String) {
@@ -175,6 +191,25 @@ fn request_snapshot(base_url: &str, token: &str) -> Result<String, String> {
         return Err("snapshot_too_large".into());
     }
     String::from_utf8(bytes).map_err(|_| "snapshot_not_utf8".into())
+}
+
+fn run_connection_check() {
+    let (devices, subscriptions) = register_current_devices();
+    let Some((base_url, token)) = credentials() else {
+        set_status(format!(
+            "检测到 {devices} 个已连接设备，建立 {subscriptions} 个订阅；插件尚未配对 Windows。"
+        ));
+        return;
+    };
+
+    match request_snapshot(&base_url, &token) {
+        Ok(_) => set_status(format!(
+            "检测到 {devices} 个已连接设备，建立 {subscriptions} 个订阅；Windows 额度服务可达。"
+        )),
+        Err(error) => set_status(format!(
+            "检测到 {devices} 个已连接设备，建立 {subscriptions} 个订阅；Windows 检测失败：{error}"
+        )),
+    }
 }
 
 fn pair_with_windows(base_url: &str, code: &str) -> Result<String, String> {
@@ -302,6 +337,7 @@ fn run_deeplink_pairing_flow(payload: &str) {
 }
 
 fn handle_band_message(incoming: IncomingMessage) {
+    record_request();
     let request = match parse_quota_request(&incoming.data) {
         Ok(request) => request,
         Err(_) => {
@@ -322,7 +358,10 @@ fn handle_band_message(incoming: IncomingMessage) {
         .and_then(|snapshot| snapshot_envelope(&snapshot, &request.nonce))
     {
         Ok(message) => match send_to_band(&incoming, &message) {
-            Ok(()) => set_status("已向手环发送最新只读额度快照。"),
+            Ok(()) => {
+                record_snapshot_sent();
+                set_status("已向手环发送最新只读额度快照。");
+            }
             Err(_) => set_status("快照已读取，但手环回包失败。"),
         },
         Err(code) => {
@@ -359,13 +398,23 @@ fn render(element_id: &str) {
     } else {
         "未配对"
     };
-    let title = ui::Element::new(ui::ElementType::P, Some("Codex 额度桥接 v0.4.0"))
+    let title = ui::Element::new(ui::ElementType::P, Some("Codex 额度桥接 v0.4.4"))
         .size(26)
         .text_color("#FFFFFF");
     let status = ui::Element::new(ui::ElementType::P, Some(&state.status))
         .size(17)
         .text_color("#AEB5C0")
         .margin_top(12);
+    let counters = ui::Element::new(
+        ui::ElementType::P,
+        Some(&format!(
+            "手环请求 {} · 成功回包 {}",
+            state.requests_received, state.snapshots_sent
+        )),
+    )
+    .size(15)
+    .text_color("#F2C94C")
+    .margin_top(8);
     let safety = ui::Element::new(
         ui::ElementType::P,
         Some("只读 · 不读取 ChatGPT 令牌 · 不支持使用重置额度"),
@@ -406,6 +455,7 @@ fn render(element_id: &str) {
                 .text_color("#63E6BE"),
         )
         .child(status)
+        .child(counters)
         .child(safety)
         .child(pairing)
         .child(subscribe)
@@ -454,12 +504,7 @@ impl event::Guest for CodexQuotaPlugin {
         if event_kind == event::Event::Click {
             match event_id.as_str() {
                 CONFIGURE_EVENT => run_pairing_flow(),
-                SUBSCRIBE_EVENT => {
-                    let (devices, subscriptions) = register_current_devices();
-                    set_status(format!(
-                        "检测到 {devices} 个已连接设备，建立 {subscriptions} 个订阅。"
-                    ));
-                }
+                SUBSCRIBE_EVENT => run_connection_check(),
                 FORGET_EVENT => {
                     forget_credentials();
                     rerender();

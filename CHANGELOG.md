@@ -8,6 +8,49 @@ This file records user-visible changes in each public version. Release dates fol
 >
 > Before `0.3.0`, Windows, AstroBox, and band RPK versions were not always synchronized. Early entries identify the affected component.
 
+## [0.4.4] - 2026-07-26
+
+### 重置区真机排版修复 / Physical-device reset layout fix
+
+- 根据第二轮实机照片，将「可用重置」、次数行和到期日期改为重置区内的明确绝对位置，消除标题与大数字重叠。 / Based on the second physical-device photo, position the reset label, count row, and expiry explicitly to eliminate label/count overlap.
+- 保留已经真机闭环的 0.4.2 互联逻辑；本次仍为纯界面更新。 / Preserve the physically verified 0.4.2 interconnect path; this remains a UI-only update.
+- 增加重置区三个文本层之间的间距与边界测试。 / Add spacing and boundary tests between all three reset layers.
+
+## [0.4.3] - 2026-07-26
+
+### 小米手环 9 Pro 真机 UI 优化 / Physical-device UI refinement
+
+- 根据已成功同步的真机照片，将时钟、状态胶囊、额度区、分割线和重置区改为明确的绝对定位，避免状态胶囊侵入顶部安全区并遮挡时钟。
+  Based on the successfully synchronized physical-device photo, position the clock, status pill, quota section, divider, and reset section explicitly so the status pill cannot enter the top safe area or overlap the clock.
+- 保留用户确认的三状态结构和青绿/红/黄语义配色，重新平衡 `336×480` 纵向节奏。
+  Preserve the confirmed three-state hierarchy and cyan/red/yellow semantic palette while rebalancing the `336×480` vertical rhythm.
+- 增加顶部安全区坐标、水平居中和底部边界测试。
+  Add tests for top-safe-area coordinates, horizontal centering, and the bottom boundary.
+
+## [0.4.2] - 2026-07-25
+
+### 真机互联兜底 / Physical-device interconnect fallback
+
+- 根据小米手环 9 Pro 真机证据，修复 `diagnosis()` 不回调时请求被永久阻塞的问题。
+  Fix requests being blocked forever when `diagnosis()` does not return on a physical Smart Band 9 Pro.
+- 手环页面显示后立即调用 `send()`，此后每 5 秒重试；连接诊断仅辅助更新状态，不再作为发送前置条件。
+  Call `send()` immediately when the Band page becomes visible and retry every five seconds; connection diagnosis is now advisory rather than a send prerequisite.
+- 增加诊断看门狗，避免固件未执行成功/失败回调时一直显示「连接中」。
+  Add a diagnosis watchdog so firmware that invokes neither callback cannot leave the UI permanently on 「连接中」.
+
+## [0.4.1] - 2026-07-25
+
+### 连接恢复与诊断 / Connection recovery and diagnostics
+
+- 手环应用启动时主动调用 Vela `diagnosis()`，并在离线、发送失败或回包超时后每 5 秒重新诊断，不再依赖一次性的 `getReadyState()`。
+  The Band app actively calls Vela `diagnosis()` at startup and retries every five seconds after offline, send-failure, or response-timeout states instead of relying on one `getReadyState()` check.
+- 保留旧版运行时的 `getReadyState()` 兼容兜底；连接恢复后无需退出手环应用即可重新请求额度。
+  Keep a `getReadyState()` fallback for older runtimes and resume quota requests without reopening the Band app.
+- AstroBox 插件新增「手环请求 / 成功回包」计数；「检测连接并重订阅」现在同时验证 Windows 授权快照接口。
+  Add Band-request and successful-response counters to the AstroBox plugin; “检测连接并重订阅” now also verifies the authorized Windows snapshot endpoint.
+- 已同步、离线和缓存三种 `336×480` 视觉状态保持不变。
+  Preserve the existing synced, offline, and cached `336×480` visual states.
+
 ## [0.4.0] - 2026-07-25
 
 ### 小米手环 9 Pro 适配 / Xiaomi Smart Band 9 Pro adaptation

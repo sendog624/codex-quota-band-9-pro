@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>Codex 额度 0.4.4 视觉对照</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #eef1f4;
+      color: #111318;
+      font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(3, 300px);
+      gap: 20px;
+      width: max-content;
+    }
+    section {
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid #cad2da;
+    }
+    h1 {
+      margin: 0;
+      padding: 12px 16px;
+      font-size: 18px;
+      line-height: 26px;
+    }
+    img {
+      display: block;
+      width: 300px;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section>
+      <h1>0.4.3 实机问题：标题与数字重叠</h1>
+      <img src="physical-before-0.4.4.jpg" alt="0.4.3 实机重置区重叠">
+    </section>
+    <section>
+      <h1>用户确认的三状态视觉</h1>
+      <img src="reference-states-0.4.3.png" alt="已同步、离线、缓存三状态参考">
+    </section>
+    <section>
+      <h1>0.4.4 实现预览（336×480）</h1>
+      <img src="implementation-states-0.4.4.png" alt="0.4.4 三状态实现预览">
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codex 额度 · 小米手环 9 Pro 状态预览</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background: #f4f6f8;
+      color: #111318;
+      font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    }
+    .qa-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 336px);
+      gap: 18px;
+      width: max-content;
+      padding: 20px;
+    }
+    .state {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .state-title {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #cad2da;
+      background: #fff;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .watch {
+      width: 336px;
+      height: 480px;
+      overflow: hidden;
+      position: relative;
+      background: #0d1012;
+      color: #f7f8f9;
+    }
+    .content {
+      width: 336px;
+      height: 480px;
+      position: relative;
+    }
+    .clock {
+      position: absolute;
+      left: 24px;
+      top: 34px;
+      width: 288px;
+      height: 44px;
+      text-align: center;
+      font-size: 36px;
+      line-height: 44px;
+      font-weight: 700;
+    }
+    .pill {
+      position: absolute;
+      left: 70px;
+      top: 92px;
+      width: 196px;
+      height: 40px;
+      border: 1px solid;
+      border-radius: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 18px;
+      line-height: 40px;
+      font-weight: 700;
+      color: #f4fbf8;
+    }
+    .pill-time { margin-left: 8px; }
+    .pill.healthy { background: #0b2a25; border-color: #278f76; }
+    .pill.danger { background: #3a191b; border-color: #c75e50; }
+    .pill.warning { background: #382c13; border-color: #a7832a; }
+    .quota {
+      position: absolute;
+      left: 24px;
+      top: 154px;
+      width: 288px;
+      height: 132px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .section-label {
+      width: 288px;
+      height: 28px;
+      text-align: center;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 700;
+    }
+    .quota-number {
+      width: 288px;
+      height: 74px;
+      margin-top: 2px;
+      text-align: center;
+      font-size: 66px;
+      line-height: 74px;
+      font-weight: 700;
+    }
+    .tone-healthy { color: #62e5bf; }
+    .tone-warning { color: #f2c94c; }
+    .detail {
+      width: 288px;
+      height: 26px;
+      margin-top: 2px;
+      color: #c1c8cc;
+      text-align: center;
+      font-size: 19px;
+      line-height: 26px;
+    }
+    .divider {
+      position: absolute;
+      left: 38px;
+      top: 310px;
+      width: 260px;
+      height: 2px;
+      background: #38464b;
+    }
+    .reset {
+      position: absolute;
+      left: 24px;
+      top: 334px;
+      width: 288px;
+      height: 124px;
+    }
+    .reset > .section-label {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+    .reset-row {
+      position: absolute;
+      left: 0;
+      top: 31px;
+      width: 288px;
+      height: 64px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .reset-number {
+      color: #62e5bf;
+      font-size: 56px;
+      line-height: 64px;
+      font-weight: 700;
+    }
+    .reset-unit {
+      margin-left: 7px;
+      margin-bottom: 5px;
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 700;
+    }
+    .reset > .detail {
+      position: absolute;
+      left: 0;
+      top: 98px;
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="qa-grid" aria-label="小米手环 9 Pro 三种状态视觉核对">
+    <section class="state">
+      <header class="state-title">已同步</header>
+      <div class="watch">
+        <div class="content">
+          <div class="clock">10:09</div>
+          <div class="pill healthy"><span>已同步</span><span class="pill-time">10:09</span></div>
+          <div class="quota">
+            <div class="section-label">周额度</div>
+            <div class="quota-number tone-healthy">73%</div>
+            <div class="detail">7月25日重置</div>
+          </div>
+          <div class="divider"></div>
+          <div class="reset">
+            <div class="section-label">可用重置</div>
+            <div class="reset-row"><span class="reset-number">3</span><span class="reset-unit">次</span></div>
+            <div class="detail">7月27日到期</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="state">
+      <header class="state-title">离线</header>
+      <div class="watch">
+        <div class="content">
+          <div class="clock">10:09</div>
+          <div class="pill danger"><span>离线</span><span class="pill-time">09:42</span></div>
+          <div class="quota">
+            <div class="section-label">周额度</div>
+            <div class="quota-number tone-healthy">73%</div>
+            <div class="detail">7月25日重置</div>
+          </div>
+          <div class="divider"></div>
+          <div class="reset">
+            <div class="section-label">可用重置</div>
+            <div class="reset-row"><span class="reset-number">3</span><span class="reset-unit">次</span></div>
+            <div class="detail">7月27日到期</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="state">
+      <header class="state-title">缓存</header>
+      <div class="watch">
+        <div class="content">
+          <div class="clock">10:09</div>
+          <div class="pill warning"><span>缓存</span><span class="pill-time">09:42</span></div>
+          <div class="quota">
+            <div class="section-label">周额度</div>
+            <div class="quota-number tone-warning">43%</div>
+            <div class="detail">7月25日重置</div>
+          </div>
+          <div class="divider"></div>
+          <div class="reset">
+            <div class="section-label">可用重置</div>
+            <div class="reset-row"><span class="reset-number">3</span><span class="reset-unit">次</span></div>
+            <div class="detail">7月27日到期</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

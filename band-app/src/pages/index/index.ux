@@ -19,7 +19,7 @@
       <div class="divider"></div>
 
       <div class="reset-section">
-        <text class="section-label">可用重置</text>
+        <text class="section-label reset-label">可用重置</text>
         <div class="reset-row">
           <text class="reset-number">{{resetCountText}}</text>
           <text class="reset-unit">次</text>
@@ -45,6 +45,7 @@ const {
 const CACHE_KEY = 'codex-quota-snapshot-v1'
 const REFRESH_INTERVAL = 5000
 const REQUEST_TIMEOUT = 5000
+const DIAGNOSIS_TIMEOUT = 8000
 const connection = interconnect.instance()
 
 const STATUS_ALIASES = {
@@ -56,6 +57,8 @@ const STATUS_ALIASES = {
   '局域网不可用': '离线',
   '同步超时': '离线',
   '发送失败': '离线',
+  '连接超时': '离线',
+  '连接诊断失败': '离线',
   '显示缓存': '缓存',
   '需要 AstroBox': '需配对',
   '缓存不可用': '缓存异常',
@@ -82,6 +85,17 @@ function compactExpiry(value) {
   return text
 }
 
+function connectionFailureText(value, fallback) {
+  const code = typeof value === 'number'
+    ? value
+    : value && typeof value === 'object'
+      ? value.status || value.code
+      : null
+  if (code === 1001) return '需要 AstroBox'
+  if (code === 204) return '连接超时'
+  return fallback
+}
+
 export default {
   private: {
     statusText: '读取中',
@@ -96,25 +110,30 @@ export default {
     resetExpiryText: '暂无重置数据',
     clockTimeText: '--:--',
     connected: false,
+    diagnosing: false,
     visible: false,
     refreshing: false,
     requestNonce: '',
     refreshTimer: null,
     timeoutTimer: null,
+    diagnosisTimer: null,
     clockTimer: null
   },
 
   onInit() {
     connection.onopen = () => {
+      this.diagnosing = false
       this.connected = true
       if (this.visible) this.requestSnapshot()
     }
     connection.onclose = () => {
+      this.diagnosing = false
       this.connected = false
       this.finishRequest()
       this.showCachedStatus('手机链路断开')
     }
     connection.onerror = (error) => {
+      this.diagnosing = false
       this.connected = false
       this.finishRequest()
       this.showCachedStatus(error && error.code === 1001 ? '需要 AstroBox' : '手机链路异常')
@@ -127,17 +146,8 @@ export default {
   onShow() {
     this.visible = true
     this.startClockTimer()
-    connection.getReadyState({
-      success: (result) => {
-        this.connected = result.status === 1
-        if (this.connected) this.requestSnapshot()
-        else this.showCachedStatus('等待手机链路')
-      },
-      fail: () => {
-        this.connected = false
-        this.showCachedStatus('链路状态异常')
-      }
-    })
+    this.requestSnapshot()
+    this.diagnoseConnection()
     this.startRefreshTimer()
   },
 
@@ -146,12 +156,16 @@ export default {
     this.stopRefreshTimer()
     this.stopClockTimer()
     this.finishRequest()
+    this.finishDiagnosis()
+    this.diagnosing = false
   },
 
   onDestroy() {
     this.stopRefreshTimer()
     this.stopClockTimer()
     this.finishRequest()
+    this.finishDiagnosis()
+    this.diagnosing = false
     connection.onopen = null
     connection.onclose = null
     connection.onerror = null
@@ -198,7 +212,9 @@ export default {
   startRefreshTimer() {
     this.stopRefreshTimer()
     this.refreshTimer = setInterval(() => {
-      if (this.visible && this.connected) this.requestSnapshot()
+      if (!this.visible) return
+      this.requestSnapshot()
+      if (!this.connected) this.diagnoseConnection()
     }, REFRESH_INTERVAL)
   },
 
@@ -207,8 +223,69 @@ export default {
     this.refreshTimer = null
   },
 
+  diagnoseConnection() {
+    if (!this.visible || this.diagnosing) return
+    this.diagnosing = true
+    if (!this.hasSnapshot && !this.refreshing) {
+      this.statusText = '连接中'
+      this.statusTone = 'warning'
+      this.statusTimeText = ''
+    }
+    this.finishDiagnosis()
+    this.diagnosisTimer = setTimeout(() => {
+      this.diagnosisTimer = null
+      this.diagnosing = false
+    }, DIAGNOSIS_TIMEOUT + 500)
+
+    const connected = () => {
+      this.finishDiagnosis()
+      this.diagnosing = false
+      if (!this.visible) return
+      this.connected = true
+      if (!this.refreshing) this.requestSnapshot()
+    }
+    const disconnected = (value, fallback) => {
+      this.finishDiagnosis()
+      this.diagnosing = false
+      if (!this.visible) return
+      this.connected = false
+      if (!this.refreshing) {
+        this.showCachedStatus(connectionFailureText(value, fallback))
+      }
+    }
+
+    if (typeof connection.diagnosis === 'function') {
+      connection.diagnosis({
+        timeout: DIAGNOSIS_TIMEOUT,
+        success: (result) => {
+          if (result && result.status === 0) connected()
+          else disconnected(result, '手机链路断开')
+        },
+        fail: (data, code) => {
+          disconnected(code || data, '连接诊断失败')
+        }
+      })
+      return
+    }
+
+    connection.getReadyState({
+      success: (result) => {
+        if (result && result.status === 1) connected()
+        else disconnected(result, '等待手机链路')
+      },
+      fail: (data, code) => {
+        disconnected(code || data, '链路状态异常')
+      }
+    })
+  },
+
+  finishDiagnosis() {
+    if (this.diagnosisTimer) clearTimeout(this.diagnosisTimer)
+    this.diagnosisTimer = null
+  },
+
   requestSnapshot() {
-    if (this.refreshing || !this.connected) return
+    if (this.refreshing || !this.visible) return
     this.refreshing = true
     this.requestNonce = `band-${Date.now()}`
     const nonce = this.requestNonce
@@ -220,16 +297,19 @@ export default {
     connection.send({
       data: { type: 'quota_request', nonce },
       success: () => {
+        this.connected = true
         this.timeoutTimer = setTimeout(() => {
           if (this.refreshing && this.requestNonce === nonce) {
+            this.connected = false
             this.finishRequest()
             this.showCachedStatus('同步超时')
           }
         }, REQUEST_TIMEOUT)
       },
-      fail: () => {
+      fail: (data, code) => {
+        this.connected = false
         this.finishRequest()
-        this.showCachedStatus('发送失败')
+        this.showCachedStatus(connectionFailureText(code || data, '发送失败'))
       }
     })
   },
@@ -284,16 +364,18 @@ export default {
 .page {
   width: 336px;
   height: 480px;
+  position: relative;
   background-color: #0d1012;
 }
 .content {
   width: 336px;
   height: 480px;
-  padding-top: 28px;
-  flex-direction: column;
-  align-items: center;
+  position: relative;
 }
 .clock-section {
+  position: absolute;
+  left: 24px;
+  top: 34px;
   width: 288px;
   height: 44px;
   align-items: center;
@@ -307,9 +389,11 @@ export default {
   text-align: center;
 }
 .sync-pill {
+  position: absolute;
+  left: 70px;
+  top: 92px;
   width: 196px;
   height: 40px;
-  margin-top: 12px;
   border-width: 1px;
   border-style: solid;
   border-radius: 20px;
@@ -341,9 +425,11 @@ export default {
   font-weight: bold;
 }
 .quota-section {
+  position: absolute;
+  left: 24px;
+  top: 154px;
   width: 288px;
   height: 132px;
-  margin-top: 22px;
   flex-direction: column;
   align-items: center;
 }
@@ -378,22 +464,31 @@ export default {
   text-align: center;
 }
 .divider {
+  position: absolute;
+  left: 38px;
+  top: 310px;
   width: 260px;
   height: 2px;
-  margin-top: 22px;
   background-color: #38464b;
 }
 .reset-section {
+  position: absolute;
+  left: 24px;
+  top: 334px;
   width: 288px;
   height: 124px;
-  margin-top: 20px;
-  flex-direction: column;
-  align-items: center;
+}
+.reset-label {
+  position: absolute;
+  left: 0;
+  top: 0;
 }
 .reset-row {
+  position: absolute;
+  left: 0;
+  top: 31px;
   width: 288px;
   height: 64px;
-  margin-top: 2px;
   flex-direction: row;
   justify-content: center;
   align-items: flex-end;
@@ -411,9 +506,11 @@ export default {
   font-weight: bold;
 }
 .reset-next {
+  position: absolute;
+  left: 0;
+  top: 98px;
   width: 288px;
   height: 26px;
-  margin-top: 2px;
   color: #c1c8cc;
   font-size: 19px;
   font-weight: normal;

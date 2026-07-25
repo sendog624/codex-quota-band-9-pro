@@ -48,10 +48,10 @@ test("built app uses the full Xiaomi Smart Band 9 Pro canvas", async () => {
   });
 });
 
-test("built replacement package has the unified 0.4.0 release identity", async () => {
+test("built replacement package has the unified 0.4.4 release identity", async () => {
   const manifest = JSON.parse(await readFile(builtManifestUrl, "utf8"));
-  assert.equal(manifest.versionName, "0.4.0");
-  assert.equal(manifest.versionCode, 40);
+  assert.equal(manifest.versionName, "0.4.4");
+  assert.equal(manifest.versionCode, 44);
 });
 
 test("built Band 9 Pro page keeps the readable hierarchy within the wider canvas", async () => {
@@ -81,7 +81,7 @@ test("built Band 9 Pro page keeps the readable hierarchy within the wider canvas
   });
 });
 
-test("built Band 9 Pro content stays on one 480px screen without scrolling", async () => {
+test("built Band 9 Pro content uses explicit safe-area positions on one 480px screen", async () => {
   await withBuiltPage((pageExports) => {
     pageExports.entry(pageExports);
     const styles = pageExports.default.style;
@@ -91,20 +91,37 @@ test("built Band 9 Pro content stays on one 480px screen without scrolling", asy
     const quota = rulesForClass(styles, "quota-section");
     const divider = rulesForClass(styles, "divider");
     const reset = rulesForClass(styles, "reset-section");
+    const resetLabel = rulesForClass(styles, "reset-label");
+    const resetRow = rulesForClass(styles, "reset-row");
+    const resetNext = rulesForClass(styles, "reset-next");
 
-    const usedHeight =
-      pixels(content?.paddingTop)
-      + pixels(clock?.height)
-      + pixels(sync?.marginTop)
-      + pixels(sync?.height)
-      + pixels(quota?.marginTop)
-      + pixels(quota?.height)
-      + pixels(divider?.marginTop)
-      + pixels(divider?.height)
-      + pixels(reset?.marginTop)
-      + pixels(reset?.height);
-
-    assert.equal(usedHeight, 446);
-    assert.ok(usedHeight <= 480);
+    assert.equal(content?.position, "relative");
+    assert.deepEqual(
+      {
+        clock: pixels(clock?.top),
+        sync: pixels(sync?.top),
+        quota: pixels(quota?.top),
+        divider: pixels(divider?.top),
+        reset: pixels(reset?.top),
+      },
+      { clock: 34, sync: 92, quota: 154, divider: 310, reset: 334 },
+    );
+    assert.equal(pixels(sync?.left), 70);
+    assert.equal(pixels(divider?.left), 38);
+    assert.deepEqual(
+      {
+        label: pixels(resetLabel?.top),
+        row: pixels(resetRow?.top),
+        next: pixels(resetNext?.top),
+      },
+      { label: 0, row: 31, next: 98 },
+    );
+    assert.equal(resetLabel?.position, "absolute");
+    assert.equal(resetRow?.position, "absolute");
+    assert.equal(resetNext?.position, "absolute");
+    assert.ok(pixels(resetLabel?.top) + 28 < pixels(resetRow?.top));
+    assert.ok(pixels(resetRow?.top) + pixels(resetRow?.height) < pixels(resetNext?.top));
+    assert.equal(pixels(reset?.top) + pixels(reset?.height), 458);
+    assert.ok(pixels(reset?.top) + pixels(reset?.height) <= 480);
   });
 });
