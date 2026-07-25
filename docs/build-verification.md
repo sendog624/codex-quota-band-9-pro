@@ -1,5 +1,9 @@
 # 构建与验证记录
 
+## 0.4.0 小米手环 9 Pro 适配
+
+手环端使用小米 Vela 官方设备表给出的 `336×480` 分辨率与 `designWidth: 336`。自动化验证覆盖构建后 manifest、完整画布、关键字号、模板首帧、Snapshot v1 渲染、缓存/离线状态和三组件版本一致性。小米手环 9 Pro 真机安装与长时间稳定性必须按 `docs/device-acceptance.md` 另行验收。
+
 日期：2026-07-20
 
 候选组合：Windows / AstroBox / 手环 RPK 统一为 0.3.0

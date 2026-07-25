@@ -1,146 +1,56 @@
 <p align="right"><a href="README.md">简体中文</a></p>
 
-# Codex Quota for Xiaomi Smart Band 10
+# Codex Quota for Xiaomi Smart Band 9 Pro
 
-View your **Codex weekly quota, next reset date, and available reset credits** on Xiaomi Smart Band 10.
+View your **Codex weekly quota, next reset date, and available reset credits** on Xiaomi Smart Band 9 Pro.
 
-<p align="center">
-  <img src="assets/icon.svg" alt="Codex Quota icon" width="96">
-</p>
+This adaptation is based on [Vincent-hechuan/codex-quota-band](https://github.com/Vincent-hechuan/codex-quota-band). It preserves the original local-first bridge, secure pairing, and offline cache while redesigning the band UI for the Band 9 Pro's `336×480` rectangular screen.
 
-Current version: **0.3.1**
+Current version: **0.4.0**
 
-[View changelog](CHANGELOG.md)
+> Automated tests and the RPK build pass. Installation, rounded-corner safe areas, and long-running connectivity still require final validation on a physical Xiaomi Smart Band 9 Pro.
 
-## Band screen previews
+## Components
 
-<table>
-  <tr>
-    <th align="center">Synced</th>
-    <th align="center">Offline</th>
-    <th align="center">Cached</th>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/images/band-synced.png" alt="Synced state" width="180"></td>
-    <td align="center"><img src="docs/images/band-offline.png" alt="Offline state" width="180"></td>
-    <td align="center"><img src="docs/images/band-cached.png" alt="Cached state" width="180"></td>
-  </tr>
-</table>
+| Install on | File | Purpose |
+| --- | --- | --- |
+| Windows 10/11 x64 | `Codex-Quota-Setup-0.4.0.exe` | Reads the local Codex quota summary |
+| AstroBox on Android/iPhone | `codex-quota-astrobox-0.4.0.abp` | Securely relays data between the computer and band |
+| Xiaomi Smart Band 9 Pro | `com.codex.quota.debug.0.4.0.rpk` | Shows quota, sync state, and cached data |
 
-## Before you start
-
-Install [AstroBox](https://astrobox.online/downloads/) on an Android or iPhone and connect Xiaomi Smart Band 10 in AstroBox first. AstroBox installation, permissions, and initial band pairing are outside this project's setup flow; consult an online AstroBox tutorial if you have not completed them yet.
+Use matching versions for formal releases or source builds. Version `0.4.0` changes only the Band 9 Pro layout and version labels; it does not change the Snapshot v1 / `quota_request` wire protocol. You can therefore reuse the upstream Windows `0.3.1` app and AstroBox `0.3.1` plugin with this project's Band 9 Pro RPK `0.4.0`. Data travels only between the Windows computer, phone, and band; this project has no cloud relay.
 
 ## Requirements
 
 - A Windows 10/11 x64 computer with Codex installed and in use
-- Xiaomi Smart Band 10
-- An Android or iPhone that can run AstroBox and connect to the band
-- The phone and computer connected to the same trusted local network
+- Xiaomi Smart Band 9 Pro
+- Android or iPhone running [AstroBox](https://astrobox.online/downloads/)
+- Phone and computer on the same trusted local network
+- Band firmware that permits Vela quick-app installation through AstroBox
 
-In principle, any Android phone or iPhone that can keep AstroBox running and connected to Xiaomi Smart Band 10 should work. Background-process, VPN, and AstroBox-version behavior may vary. Both Android and iPhone have been verified with a real-device connection test.
-
-## Download
-
-Download all three files from the same version on the [Releases](https://github.com/Vincent-hechuan/codex-quota-band/releases) page:
-
-| Install on | File |
-| --- | --- |
-| Windows computer | `Codex-Quota-Setup-0.3.1.exe` |
-| Android / iPhone / AstroBox | `codex-quota-astrobox-0.3.1.abp` |
-| Xiaomi Smart Band 10 | `com.codex.quota.debug.0.3.1.rpk` |
-
-All three components should have the same version number.
+AstroBox's compatibility list marks Xiaomi Smart Band 9 Pro as fully supported. If a regional firmware does not expose quick-app import, resolve that firmware/AstroBox sideloading restriction first; the application cannot bypass device permissions.
 
 ## Installation
 
-### 1. Install the Windows app
+1. Install `Codex-Quota-Setup-0.4.0.exe` on Windows and allow private-network firewall access.
+2. Import `codex-quota-astrobox-0.4.0.abp` in AstroBox, restart AstroBox, and open 「Codex 额度桥接」 once.
+3. From the connected Band 9 Pro device page, open the quick-app manager and import `com.codex.quota.debug.0.4.0.rpk`.
+4. Right-click the Windows tray icon, choose 「显示配对信息…」, scan the QR code with the phone, and open it in AstroBox.
+5. Open 「Codex 额度」 on the band.
 
-1. Run `Codex-Quota-Setup-0.3.1.exe`.
-2. After installation, the app stays in the Windows notification area. If it is hidden, click the `^` icon in the taskbar.
-3. The current test build is not commercially code-signed, so Windows may display an “Unknown publisher” warning. Download only from this repository and verify the SHA-256 value shown on the Release page.
+The QR code and six-digit pairing code expire quickly. Use the advanced manual pairing information only when QR pairing fails.
 
-### 2. Install the AstroBox plugin
+## Band 9 Pro adaptation
 
-1. Open AstroBox on the phone (Android or iPhone).
-2. Tap 「插件」 (Plugins) in the bottom navigation bar.
-3. Tap the `+` button in the upper-right corner and import a local plugin.
-4. Select `codex-quota-astrobox-0.3.1.abp`.
-5. Restart AstroBox after the import finishes.
-6. Open 「插件」 again. 「Codex 额度桥接」 should now appear in the installed plugin list.
-7. Open 「Codex 额度桥接」 once so that its QR-code entry point is registered.
+- Uses the Xiaomi Vela official `336×480` canvas with `designWidth: 336`
+- Rebalances the clock, status pill, quota number, divider, and reset section for the 1.74-inch rectangular display
+- Keeps all core information on one screen without scrolling
+- Preserves five-second refresh/timeout behavior, offline cache, and quota color states
+- Adds Band 9 Pro canvas, visual-hierarchy, and unified-version contract tests
 
-### 3. Install the band app
+## Build
 
-1. Open AstroBox and enter the page for the connected Xiaomi Smart Band 10.
-2. Find the 「快应用数量」 (Quick app count) card.
-3. Tap the gear icon in the upper-right corner of the card.
-4. Tap the `+` button in the upper-right corner and import a local RPK file.
-5. Select `com.codex.quota.debug.0.3.1.rpk`.
-6. Wait for installation to finish. 「Codex 额度」 will appear in the app list on the band.
-
-## First pairing
-
-1. Make sure the phone and computer are on the same Wi-Fi or trusted local network.
-2. Right-click the Codex Quota icon in the Windows notification area and select 「显示配对信息…」 (Show pairing information).
-3. Scan the QR code on the computer with the phone's system camera.
-4. Choose to open the link in AstroBox and wait for the plugin to report a successful pairing.
-5. Open 「Codex 额度」 on the band. Quota data should appear within a few seconds.
-
-The QR code and six-digit pairing code expire quickly. You normally do not need to type the computer address. Use the advanced manual information in the Windows pairing window only if QR pairing fails.
-
-## Troubleshooting
-
-### Scanning opens only the AstroBox plugin list
-
-Open 「Codex 额度桥接」 manually once, go back, and scan again. If it still fails, re-import the ABP package.
-
-### The plugin cannot find Windows
-
-- Confirm that the phone and computer are on the same local network.
-- If a VPN or proxy is enabled, allow AstroBox and local-network addresses to bypass it.
-- When the Windows app starts for the first time, allow it through Windows Firewall on private networks.
-- Avoid guest Wi-Fi, public Wi-Fi, and networks with client isolation enabled.
-
-### The band shows offline or stops updating
-
-- Confirm that AstroBox is still running in the background and connected to the band.
-- Disable phone-level battery restrictions for AstroBox and grant background, Bluetooth, and nearby-device permissions.
-- If AstroBox, the phone, or the plugin has restarted, generate a new QR code from Windows and pair again.
-
-### Only the weekly quota appears after reinstalling Codex, and reset credits show `--`
-
-The weekly quota and available reset credits come from different local Codex data. Reinstalling Codex may preserve the weekly quota source while clearing the network cache that contains reset-credit information.
-
-1. Open the Usage page in the Codex client.
-2. Expand the reset-credit section and wait until its cards are fully displayed.
-3. Right-click the Codex Quota icon in the Windows notification area and select 「立即刷新」 (Refresh now).
-4. Wait about 5–10 seconds, then reopen the band app.
-
-`v0.3.1` keeps the last unexpired reset-credit data while the new cache is unavailable and shows 「缓存」 (Cached). It returns to 「已同步」 (Synced) automatically after Codex recreates the cache.
-
-### Xiaomi Fitness competes for the connection
-
-If AstroBox disconnects repeatedly, temporarily stop Xiaomi Fitness while installing and pairing. Afterwards, adjust the phone's background settings so both apps can coexist.
-
-## Privacy
-
-- Data moves only between your Windows computer, phone, and band. This project does not use a cloud relay server.
-- It reads and displays only quota summaries. It does not read or transmit conversations, prompts, project files, or terminal content.
-- It does not read ChatGPT/Codex cookies, passwords, or access tokens.
-- You can revoke all paired devices from the Windows tray menu at any time.
-- Use it only on a trusted local network. Do not expose the Windows service port to the public internet.
-
-## Uninstall
-
-- Windows: uninstall Codex Quota from Settings → Apps → Installed apps.
-- Phone: remove 「Codex 额度桥接」 from AstroBox.
-- Band: uninstall 「Codex 额度」 through AstroBox.
-
-<details>
-<summary>Developer build and test instructions</summary>
-
-Requires Node.js 24+, PowerShell, a Rust/WASI environment, and the Xiaomi Vela quick-app toolchain.
+Requires Node.js 24+, PowerShell, Rust/WASI, and the Xiaomi Vela quick-app toolchain.
 
 ```powershell
 npm install
@@ -154,12 +64,13 @@ npm install
 npm run build
 ```
 
-See [docs/security.md](docs/security.md) for the security model.
+The RPK is written to `band-app/dist/`. See [docs/security.md](docs/security.md) and [docs/device-acceptance.md](docs/device-acceptance.md).
 
-</details>
+## Privacy and notice
 
-## Notice
+- Reads and displays quota summaries only. It does not read or transmit conversations, prompts, project files, terminal content, cookies, passwords, or access tokens.
+- Paired devices can be revoked from the Windows tray menu.
+- Do not expose the Windows service port to the public internet.
+- This is not an official OpenAI, Xiaomi, or AstroBox product.
 
-This is a community open-source project, not an official product of OpenAI, Xiaomi, or AstroBox.
-
-Licensed under the [MIT License](LICENSE).
+Licensed under the [MIT License](LICENSE). The original copyright and license notice are retained.

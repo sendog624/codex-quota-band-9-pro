@@ -8,6 +8,19 @@ This file records user-visible changes in each public version. Release dates fol
 >
 > Before `0.3.0`, Windows, AstroBox, and band RPK versions were not always synchronized. Early entries identify the affected component.
 
+## [0.4.0] - 2026-07-25
+
+### 小米手环 9 Pro 适配 / Xiaomi Smart Band 9 Pro adaptation
+
+- 将手环画布从小米手环 10 的 `212×520` 改为小米 Vela 官方定义的小米手环 9 Pro `336×480` 画布，并设置 `designWidth: 336`。
+  Switch the band canvas from the Smart Band 10's `212×520` layout to Xiaomi Vela's official Smart Band 9 Pro `336×480` canvas with `designWidth: 336`.
+- 为 1.74 英寸矩形屏重新调整时钟、同步胶囊、周额度、分割线和可用重置区，保持单屏无滚动。
+  Rebalance the clock, sync pill, weekly quota, divider, and reset-credit section for the 1.74-inch rectangular display while keeping a single non-scrolling screen.
+- 增加小米手环 9 Pro 画布、关键字号、布局层级与三组件统一版本测试。
+  Add Band 9 Pro canvas, typography, hierarchy, and unified component-version tests.
+- 更新中英文安装文档和真机验收清单；自动化构建通过不等同于真机验证。
+  Update Chinese/English installation docs and the physical-device acceptance checklist; automated builds are not presented as real-device verification.
+
 ## [0.3.1] - 2026-07-21
 
 ### 修复 / Fixed
