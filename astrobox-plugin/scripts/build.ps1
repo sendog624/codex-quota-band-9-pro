@@ -6,8 +6,11 @@ $ErrorActionPreference = "Stop"
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $workspaceRoot = Split-Path -Parent $projectRoot
-$env:CARGO_TARGET_DIR = Join-Path $env:LOCALAPPDATA "Temp\codex-quota-rust-target"
-$cargo = Join-Path $env:USERPROFILE ".cargo\bin\cargo.exe"
+if (-not $env:CARGO_TARGET_DIR) {
+    $env:CARGO_TARGET_DIR = Join-Path $workspaceRoot ".build\codex-quota-rust-target"
+}
+$cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE ".cargo" }
+$cargo = Join-Path $cargoHome "bin\cargo.exe"
 $profile = if ($Release) { "release" } else { "debug" }
 $cargoArguments = @(
     "+stable-x86_64-pc-windows-gnu",
@@ -39,7 +42,7 @@ Copy-Item -LiteralPath (Join-Path $projectRoot "manifest.json") -Destination $ma
 Copy-Item -LiteralPath (Join-Path $workspaceRoot "build\icon.png") -Destination $iconDestination -Force
 
 $zipPath = Join-Path $dist "codex-quota-astrobox.zip"
-$packagePath = Join-Path $dist "codex-quota-astrobox-0.4.0.abp"
+$packagePath = Join-Path $dist "codex-quota-astrobox-0.4.1.abp"
 if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
 if (Test-Path -LiteralPath $packagePath) { Remove-Item -LiteralPath $packagePath -Force }
 Compress-Archive -LiteralPath @($manifestDestination, $iconDestination, $wasmDestination) -DestinationPath $zipPath

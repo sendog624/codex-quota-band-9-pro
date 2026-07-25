@@ -8,6 +8,19 @@ This file records user-visible changes in each public version. Release dates fol
 >
 > Before `0.3.0`, Windows, AstroBox, and band RPK versions were not always synchronized. Early entries identify the affected component.
 
+## [0.4.1] - 2026-07-25
+
+### 连接恢复与诊断 / Connection recovery and diagnostics
+
+- 手环应用启动时主动调用 Vela `diagnosis()`，并在离线、发送失败或回包超时后每 5 秒重新诊断，不再依赖一次性的 `getReadyState()`。
+  The Band app actively calls Vela `diagnosis()` at startup and retries every five seconds after offline, send-failure, or response-timeout states instead of relying on one `getReadyState()` check.
+- 保留旧版运行时的 `getReadyState()` 兼容兜底；连接恢复后无需退出手环应用即可重新请求额度。
+  Keep a `getReadyState()` fallback for older runtimes and resume quota requests without reopening the Band app.
+- AstroBox 插件新增「手环请求 / 成功回包」计数；「检测连接并重订阅」现在同时验证 Windows 授权快照接口。
+  Add Band-request and successful-response counters to the AstroBox plugin; “检测连接并重订阅” now also verifies the authorized Windows snapshot endpoint.
+- 已同步、离线和缓存三种 `336×480` 视觉状态保持不变。
+  Preserve the existing synced, offline, and cached `336×480` visual states.
+
 ## [0.4.0] - 2026-07-25
 
 ### 小米手环 9 Pro 适配 / Xiaomi Smart Band 9 Pro adaptation

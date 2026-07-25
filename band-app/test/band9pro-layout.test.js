@@ -48,10 +48,10 @@ test("built app uses the full Xiaomi Smart Band 9 Pro canvas", async () => {
   });
 });
 
-test("built replacement package has the unified 0.4.0 release identity", async () => {
+test("built replacement package has the unified 0.4.1 release identity", async () => {
   const manifest = JSON.parse(await readFile(builtManifestUrl, "utf8"));
-  assert.equal(manifest.versionName, "0.4.0");
-  assert.equal(manifest.versionCode, 40);
+  assert.equal(manifest.versionName, "0.4.1");
+  assert.equal(manifest.versionCode, 41);
 });
 
 test("built Band 9 Pro page keeps the readable hierarchy within the wider canvas", async () => {

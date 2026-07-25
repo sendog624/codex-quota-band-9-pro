@@ -151,3 +151,119 @@ test("built page shows a fixed-height cached status when Windows is unreachable"
     assert.equal(component.template(viewModel).tag, "div");
   });
 });
+
+test("Band page diagnoses the AstroBox link before sending its first request", async () => {
+  const diagnosisRequests = [];
+  const sentMessages = [];
+  const connection = {
+    diagnosis(options) {
+      diagnosisRequests.push(options);
+      options.success({ status: 0 });
+    },
+    send(options) {
+      sentMessages.push(options.data);
+      options.success();
+    },
+  };
+
+  await withBuiltPage(
+    (pageExports) => {
+      pageExports.entry(pageExports);
+      const component = pageExports.default;
+      const viewModel = createViewModel(component);
+
+      component.onInit.call(viewModel);
+      component.onShow.call(viewModel);
+
+      assert.equal(diagnosisRequests.length, 1);
+      assert.equal(diagnosisRequests[0].timeout, 8000);
+      assert.equal(viewModel.connected, true);
+      assert.equal(sentMessages.length, 1);
+      assert.equal(sentMessages[0].type, "quota_request");
+      assert.match(sentMessages[0].nonce, /^band-\d+$/);
+
+      component.onHide.call(viewModel);
+    },
+    {
+      interconnect: { instance: () => connection },
+      storage: { get() {}, set() {} },
+    },
+  );
+});
+
+test("Band page retries diagnosis after a timeout and recovers without reopening the app", async () => {
+  let diagnosisAttempt = 0;
+  const sentMessages = [];
+  const connection = {
+    diagnosis(options) {
+      diagnosisAttempt += 1;
+      options.success({ status: diagnosisAttempt === 1 ? 204 : 0 });
+    },
+    send(options) {
+      sentMessages.push(options.data);
+      options.success();
+    },
+  };
+
+  await withBuiltPage(
+    (pageExports) => {
+      pageExports.entry(pageExports);
+      const component = pageExports.default;
+      const viewModel = createViewModel(component);
+
+      component.onInit.call(viewModel);
+      component.onShow.call(viewModel);
+
+      assert.equal(viewModel.connected, false);
+      assert.equal(viewModel.statusText, "离线");
+      assert.equal(sentMessages.length, 0);
+
+      component.diagnoseConnection.call(viewModel);
+
+      assert.equal(diagnosisAttempt, 2);
+      assert.equal(viewModel.connected, true);
+      assert.equal(sentMessages.length, 1);
+
+      component.onHide.call(viewModel);
+    },
+    {
+      interconnect: { instance: () => connection },
+      storage: { get() {}, set() {} },
+    },
+  );
+});
+
+test("Band page falls back to getReadyState on older interconnect runtimes", async () => {
+  let readyStateChecks = 0;
+  let sendCount = 0;
+  const connection = {
+    getReadyState(options) {
+      readyStateChecks += 1;
+      options.success({ status: 1 });
+    },
+    send(options) {
+      sendCount += 1;
+      options.success();
+    },
+  };
+
+  await withBuiltPage(
+    (pageExports) => {
+      pageExports.entry(pageExports);
+      const component = pageExports.default;
+      const viewModel = createViewModel(component);
+
+      component.onInit.call(viewModel);
+      component.onShow.call(viewModel);
+
+      assert.equal(readyStateChecks, 1);
+      assert.equal(sendCount, 1);
+
+      component.onHide.call(viewModel);
+    },
+    {
+      interconnect: { instance: () => connection },
+      storage: { get() {}, set() {} },
+    },
+  );
+});
